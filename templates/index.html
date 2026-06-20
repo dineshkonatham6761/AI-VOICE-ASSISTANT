@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f4b 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background stars */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 50px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease;
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 50%, #9d00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 1.3em;
+            opacity: 0.85;
+            color: #00d4ff;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .main-content {
+            background: rgba(20, 25, 60, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1), 0 0 60px rgba(157, 0, 255, 0.05);
+            animation: fadeInUp 1s ease;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .demo-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .demo-section h2 {
+            font-size: 2.2em;
+            margin-top: 30px;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .demo-section p {
+            font-size: 1.1em;
+            color: #a0a0ff;
+            margin-top: 15px;
+        }
+
+        .voice-icon {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, #00d4ff 0%, #9d00ff 100%);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: glow 3s infinite, float 4s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), inset 0 0 30px rgba(157, 0, 255, 0.3);
+            position: relative;
+        }
+
+        .voice-icon::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50%;
+            animation: pulse-ring 2s infinite;
+        }
+
+        .voice-icon:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.8), inset 0 0 40px rgba(157, 0, 255, 0.4);
+        }
+
+        .voice-icon svg {
+            width: 90px;
+            height: 90px;
+            fill: white;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+            z-index: 1;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin: 60px 0;
+        }
+
+        .feature-card {
+            background: rgba(10, 14, 39, 0.8);
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00d4ff, #9d00ff);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.3), 0 0 30px rgba(157, 0, 255, 0.2);
+            border-color: rgba(0, 212, 255, 0.6);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #b0b0ff;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .commands {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(157, 0, 255, 0.1) 100%);
+            padding: 40px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+            animation: slideIn 1s ease 0.3s both;
+        }
+
+        .commands h3 {
+            color: #00d4ff;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .commands ul {
+            list-style: none;
+            padding-left: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .commands li {
+            padding: 15px;
+            color: #d0d0ff;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #00d4ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .commands li:hover {
+            background: rgba(0, 212, 255, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .commands li::before {
+            content: "🎤 ";
+            margin-right: 10px;
+            filter: drop-shadow(0 0 3px rgba(0, 212, 255, 0.6));
+        }
+
+        .commands strong {
+            color: #00d4ff;
+            font-weight: 700;
+        }
+
+        .installation-steps {
+            margin: 80px 0;
+            padding: 0;
+            animation: slideIn 1s ease 0.4s both;
+        }
+
+        .installation-steps h2 {
+            color: #00d4ff;
+            font-size: 2.2em;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .step {
+            background: rgba(10, 14, 39, 0.9);
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #00d4ff;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .step:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.25);
+        }
+
+        .step h3 {
+            color: #00d4ff;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        .step p {
+            color: #d0d0ff;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .step code {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid #00d4ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #00ffff;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .code-section {
+            background: rgba(0, 212, 255, 0.08);
+            padding: 40px;
+            border-radius: 20px;
+            margin: 60px 0;
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            animation: slideIn 1s ease 0.5s both;
+        }
+
+        .code-section h2 {
+            color: #00d4ff;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .code-section pre {
+            background: rgba(10, 14, 39, 0.95);
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            color: #00ffff;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.8;
+            border-left: 4px solid #9d00ff;
+            box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 100px;
+            padding: 50px 30px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(157, 0, 255, 0.15) 100%);
+            border-top: 2px solid rgba(0, 212, 255, 0.4);
+            border-radius: 20px;
+            animation: fadeInUp 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4ff, #9d00ff, transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        footer p {
+            color: #00d4ff;
+            font-size: 1.2em;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #00d4ff 0%, #9d00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3));
+        }
+
+        .footer-credits {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 15px rgba(0, 212, 255, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 30px rgba(157, 0, 255, 0.8));
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 25px rgba(0, 212, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+            
+            .main-content {
+                padding: 25px;
+            }
+
+            .voice-icon {
+                width: 140px;
+                height: 140px;
+            }
+
+            .voice-icon svg {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .commands ul {
+                grid-template-columns: 1fr;
+            }
+
+            .installation-steps h2,
+            .code-section h2 {
+                font-size: 1.8em;
+            }
+
+            .step {
+                padding: 20px;
+            }
+
+            .code-section pre {
+                font-size: 0.85em;
+                padding: 15px;
+            }
+
+            footer p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎙️ AI VOICE ASSISTANT</h1>
+            <p>Your Intelligent Conversation Partner</p>
+        </header>
+
+        <div class="main-content">
+            <div class="demo-section">
+                <div class="voice-icon" onclick="triggerDemo()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                </div>
+                <h2>Click the Microphone</h2>
+                <p>An AI-powered voice assistant built with cutting-edge technology</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3>⏰ Smart Time</h3>
+                    <p>Get current time and date with natural language queries</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎭 Entertainment</h3>
+                    <p>Enjoy programming jokes and fun conversations</p>
+                </div>
+                <div class="feature-card">
+                    <h3>💬 Natural Chat</h3>
+                    <p>Engaging conversations using advanced AI technology</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔊 Voice Power</h3>
+                    <p>Advanced speech recognition and synthesis capabilities</p>
+                </div>
+            </div>
+
+            <div class="commands">
+                <h3>🚀 Try These Awesome Commands:</h3>
+                <ul>
+                    <li><strong>"Hello"</strong> - Greet your AI assistant</li>
+                    <li><strong>"What time is it?"</strong> - Get the current time instantly</li>
+                    <li><strong>"What's the date?"</strong> - Know today's date</li>
+                    <li><strong>"Tell me a joke"</strong> - Hear a funny programmer joke</li>
+                    <li><strong>"What can you do?"</strong> - Discover all capabilities</li>
+                    <li><strong>"How are you?"</strong> - Have a friendly chat</li>
+                </ul>
+            </div>
+
+            <div class="installation-steps">
+                <h2>🚀 Getting Started</h2>
+                
+                <div class="step">
+                    <h3>Step 1: Install Python</h3>
+                    <p>Make sure you have Python 3.7 or higher installed on your system.</p>
+                    <code>python --version</code>
+                </div>
+
+                <div class="step">
+                    <h3>Step 2: Install pip (if needed)</h3>
+                    <p>Ensure pip is installed and up to date.</p>
+                    <code>python -m ensurepip --upgrade</code>
+                </div>
+
+                <div class="step">
+                    <h3>Step 3: Install Required Libraries</h3>
+                    <p>Install the necessary Python packages.</p>
+                    <code>python -m pip install SpeechRecognition pyttsx3 pyaudio</code>
+                </div>
+
+                <div class="step">
+                    <h3>Step 4: Run the Assistant</h3>
+                    <p>Navigate to your project folder and run the script.</p>
+                    <code>python voiceassitance.py</code>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <h2>💻 Key Features in Code</h2>
+                <pre>
+class VoiceAssistant:
+    def __init__(self):
+        # Speech Recognition
+        self.recognizer = sr.Recognizer()
+        
+        # Text-to-Speech Engine
+        self.engine = pyttsx3.init()
+        self.engine.setProperty('rate', 150)
+        self.engine.setProperty('volume', 1.0)
+    
+    def speak(self, text):
+        """Convert text to speech"""
+        self.engine.say(text)
+        self.engine.runAndWait()
+    
+    def listen(self):
+        """Listen and convert speech to text"""
+        with sr.Microphone() as source:
+            audio = self.recognizer.listen(source)
+            return self.recognizer.recognize_google(audio)
+                </pre>
+            </div>
+        </div>
+
+        <footer>
+            <p>✨ Powered by AI • Built with Python & Flask • Always Ready to Help ✨</p>
+            <div class="footer-credits">
+                <p style="font-size: 0.85em; margin-top: 15px;">Crafted with ❤️ by AI • Advanced Voice Technology • Forever Evolving</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function triggerDemo() {
+            alert('🎤 Voice Assistant Ready!\n\nOpen the browser console or check the network requests to see the assistant in action.\n\nThe assistant is live and waiting for your commands!');
+        }
+    </script>
+</body>
+</html>
