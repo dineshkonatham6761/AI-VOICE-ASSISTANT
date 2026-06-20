@@ -131,16 +131,7 @@ NLU Engine → detects intent: "weather_query"
 ↓
 Weather API → returns data
 ↓
-Text-to-Speech → "The weather in London is 18°C and partly cloudy."
-
-👥 Contributors
-
-* Siri Sandhila
-* Hasini Pancherupula
-* Nikhitha Reddy Mallela
-* Sathvika Kandukuri
-* Harika.k
-* Pravalika.k
+Text-to-Speech → "The weather in London is 18°C and partly cloudy
 
 ---
 
